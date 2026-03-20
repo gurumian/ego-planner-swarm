@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.8)
 project(so3_quadrotor_simulator)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
@@ -36,6 +39,7 @@ include_directories(
 
 add_library(quadrotor_dynamics src/dynamics/Quadrotor.cpp)
 ament_target_dependencies(quadrotor_dynamics rclcpp)
+target_link_libraries(quadrotor_dynamics Eigen3::Eigen)
 
 # 添加可执行文件
 add_executable(so3_quadrotor_simulator src/quadrotor_simulator_so3.cpp)
@@ -45,11 +49,13 @@ ament_target_dependencies(so3_quadrotor_simulator
   rclcpp
   nav_msgs
   sensor_msgs
-  Eigen3
   quadrotor_msgs
   uav_utils
 )
-target_link_libraries(so3_quadrotor_simulator quadrotor_dynamics)
+target_link_libraries(so3_quadrotor_simulator
+  quadrotor_dynamics
+  Eigen3::Eigen
+)
 
 # 安装可执行文件
 install(TARGETS so3_quadrotor_simulator
